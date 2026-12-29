@@ -21,7 +21,7 @@ async function copyMedia(from, to) {
 // If you deploy to a custom domain or a <user>.github.io repo instead,
 // change `base` to '/' (and set `site` to the real URL).
 export default defineConfig({
-  site: 'https://gracejuan.github.io',
+  site: 'https://grace-wj.github.io',
   base: '/isabelle-personal-website',
   vite: {
     plugins: [{
