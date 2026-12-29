@@ -1,0 +1,192 @@
+---
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '../../styles/portfolio.css';
+import { works } from '../../data/works.js';
+
+export async function getStaticPaths() {
+  if (process.env.PORTFOLIO_PREVIEW !== '1') return [];
+  const content = JSON.parse(await readFile(resolve('.portfolio-preview/content.json'), 'utf8'));
+  return [{ params: { page: undefined }, props: { content } }];
+}
+
+const { content } = Astro.props;
+const { name, role, location, hero, portrait, bio, films, studio, onSet, writing, experience } = content;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const asset = (file) => `${base}/portfolio-media/${file.split('/').map(encodeURIComponent).join('/')}`;
+const frame = (i) => String(i + 1).padStart(2, '0');
+const archiveFilm = works.find((work) => work.kind === 'film');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={`Film and visual work by ${name}.`} />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <title>{name} — {role}</title>
+  </head>
+  <body class="portfolio" id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="wordmark" href="#top"><span class="asterisk" aria-hidden="true">✳</span> {name}</a>
+      <nav aria-label="Portfolio">
+        <a href="#films">Films</a>
+        <a href="#studio">Studio</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+
+    <main class="wrap" id="main">
+      <section class="hero" aria-labelledby="portfolio-title">
+        <div class="hero-text">
+          <p class="label eyebrow"><span></span> Director’s portfolio</p>
+          <h1 id="portfolio-title">{name}<span aria-hidden="true">.</span></h1>
+          <p class="role">{role}</p>
+          <p class="label hero-location">{location}</p>
+          <a class="hero-link label" href="#films">Explore the films <span aria-hidden="true">↓</span></a>
+        </div>
+        <figure class="hero-frame">
+          <div class="frame-top label"><span>01 / On set</span><span class="record">Field notes</span></div>
+          <img src={asset(hero.file)} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" />
+          <figcaption class="label"><span>Behind the camera</span><span aria-hidden="true">✳ &nbsp; 01</span></figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter" id="films" aria-labelledby="films-title">
+        <header class="chapter-heading">
+          <p class="label chapter-number">01 / Filmography</p>
+          <h2 id="films-title">Films<span>.</span></h2>
+        </header>
+        <div class="film-layout">
+          {archiveFilm && (
+            <figure class="screening">
+              <video controls playsinline preload="none" poster={`${base}/${archiveFilm.poster}`} aria-label={archiveFilm.alt}>
+                <source src={`${base}/${archiveFilm.video}`} type="video/mp4" />
+              </video>
+              <figcaption class="label"><span>From the archive</span><span>Stop motion</span></figcaption>
+            </figure>
+          )}
+          <ol class="films-list">
+            {films.map((film, i) => (
+              <li>
+                <span class="label film-index">{frame(i)}</span>
+                <h3>{film.title}</h3>
+                <p class:list={['label', { upcoming: film.upcoming }]}>{film.upcoming ? 'Upcoming' : film.format}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section class="chapter" id="studio" aria-labelledby="studio-title">
+        <header class="chapter-heading">
+          <p class="label chapter-number">02 / Art &amp; Design</p>
+          <h2 id="studio-title">The studio<span>.</span></h2>
+        </header>
+        {studio.map((group) => (
+          <div class="collection">
+            <h3>{group.title}</h3>
+            <ul class="gallery">
+              {group.images.map((item) => (
+                <li>
+                  <a data-enlarge href={asset(item.file)} aria-label={`Enlarge: ${item.alt}`}>
+                    <img src={asset(item.file)} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <a class="text-link label" href={`${base}/`}>Visit the dream gallery <span aria-hidden="true">↗</span></a>
+      </section>
+
+      {onSet.length > 0 && (
+        <section class="chapter set" aria-labelledby="set-title">
+          <header class="chapter-heading">
+            <p class="label chapter-number">03 / Contact sheet</p>
+            <h2 id="set-title">On set<span>.</span></h2>
+          </header>
+          <ul class="gallery contact-sheet">
+            {onSet.map((item, i) => (
+              <li>
+                <figure>
+                  <a data-enlarge href={asset(item.file)} aria-label={`Enlarge: ${item.alt}`}>
+                    <img src={asset(item.file)} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
+                  </a>
+                  <figcaption class="label">Frame {frame(i)}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section class="chapter about-section" id="about" aria-labelledby="about-title">
+        <header class="chapter-heading">
+          <p class="label chapter-number">{onSet.length ? '04' : '03'} / The filmmaker</p>
+          <h2 id="about-title">About {name}<span>.</span></h2>
+        </header>
+        <div class="about-layout">
+          {portrait && (
+            <figure class="portrait">
+              <img src={asset(portrait.file)} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="lazy" decoding="async" />
+            </figure>
+          )}
+          <div class="bio">
+            {bio.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </div>
+        <div class="notes">
+          {writing.length > 0 && (
+            <section>
+              <h3>Writing &amp; recognition</h3>
+              <ul>{writing.map((entry) => <li>{entry}</li>)}</ul>
+            </section>
+          )}
+          {experience.length > 0 && (
+            <section>
+              <h3>Experience</h3>
+              <ul>
+                {experience.map((entry) => (
+                  <li><strong>{entry.role}</strong> · {entry.place}<small>{entry.dates}</small></li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer wrap">
+      <span class="wordmark"><span class="asterisk" aria-hidden="true">✳</span> {name}</span>
+      <a class="text-link label" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </footer>
+
+    <dialog class="lightbox" aria-label="Enlarged image">
+      <form method="dialog"><button class="label">Close <span aria-hidden="true">×</span></button></form>
+      <img alt="" />
+    </dialog>
+    <script>
+      const dialog = document.querySelector('dialog');
+      const image = dialog?.querySelector('img');
+      if (dialog && image && typeof dialog.showModal === 'function') {
+        document.querySelectorAll<HTMLAnchorElement>('a[data-enlarge]').forEach((link) => {
+          link.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            image.alt = link.querySelector('img')?.alt ?? '';
+            image.src = link.href;
+            dialog.showModal();
+          });
+        });
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      }
+    </script>
+  </body>
+</html>

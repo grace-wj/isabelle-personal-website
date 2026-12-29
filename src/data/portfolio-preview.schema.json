@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["name", "role", "location", "hero", "bio", "films", "studio", "onSet", "writing", "experience"],
+  "properties": {
+    "name": { "type": "string" },
+    "role": { "type": "string" },
+    "location": { "type": "string" },
+    "hero": { "$ref": "#/$defs/image" },
+    "portrait": { "$ref": "#/$defs/image" },
+    "bio": { "type": "array", "items": { "type": "string" } },
+    "films": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "format"],
+        "properties": {
+          "title": { "type": "string" },
+          "format": { "type": "string" },
+          "upcoming": { "type": "boolean" }
+        }
+      }
+    },
+    "studio": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "images"],
+        "properties": {
+          "title": { "type": "string" },
+          "images": { "type": "array", "items": { "$ref": "#/$defs/image" } }
+        }
+      }
+    },
+    "onSet": { "type": "array", "items": { "$ref": "#/$defs/image" } },
+    "writing": { "type": "array", "items": { "type": "string" } },
+    "experience": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "place", "dates"],
+        "properties": {
+          "role": { "type": "string" },
+          "place": { "type": "string" },
+          "dates": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "image": {
+      "type": "object",
+      "required": ["file", "alt", "width", "height"],
+      "properties": {
+        "file": { "type": "string" },
+        "alt": { "type": "string" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}
