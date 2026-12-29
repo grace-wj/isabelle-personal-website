@@ -1,8 +1,6 @@
 ---
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/fraunces/wght-italic.css';
 import '../../styles/portfolio.css';
 import { mediaPath } from '../../data/portfolio-media.js';
 import { works } from '../../data/works.js';
@@ -17,8 +15,28 @@ const { content } = Astro.props;
 const { name, role, location, hero, portrait, bio, films, studio, onSet, writing, experience } = content;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const asset = (file) => `${base}/portfolio-media/${mediaPath(file)}`;
-const frame = (i) => String(i + 1).padStart(2, '0');
 const archiveFilm = works.find((work) => work.kind === 'film');
+const screenedFilms = films.filter((film) => film.video);
+const production = studio.filter((group) => group.kind === 'production-design');
+const artwork = studio.filter((group) => group.kind !== 'production-design');
+const galleries = [
+  {
+    id: 'production-design',
+    title: 'Production design',
+    images: production.flatMap((group) => group.images),
+  },
+  {
+    id: 'studio',
+    title: 'Studio',
+    description: artwork.filter((group) => group.images.length > 1).map((group) => group.title).join(' · '),
+    images: artwork.flatMap((group) => group.images.map((item) => ({
+      ...item,
+      caption: item.caption ?? (group.images.length === 1 ? group.title : undefined),
+    }))),
+  },
+  { id: 'on-set', title: 'On set', images: onSet },
+].filter((gallery) => gallery.images.length > 0);
+const listedFilms = films.filter((film) => !film.video);
 ---
 <!doctype html>
 <html lang="en">
@@ -33,114 +51,81 @@ const archiveFilm = works.find((work) => work.kind === 'film');
   <body class="portfolio" id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header wrap">
-      <a class="wordmark" href="#top"><span class="asterisk" aria-hidden="true">✳</span> {name}</a>
+      <a href="#top">{name}</a>
       <nav aria-label="Portfolio">
         <a href="#films">Films</a>
-        <a href="#studio">Studio</a>
+        {galleries.filter(({ id }) => id !== 'on-set').map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
+        {writing.length > 0 && <a href="#writing">Writing</a>}
         <a href="#about">About</a>
       </nav>
     </header>
 
     <main class="wrap" id="main">
       <section class="hero" aria-labelledby="portfolio-title">
-        <div class="hero-text">
-          <p class="label eyebrow"><span></span> Director’s portfolio</p>
-          <h1 id="portfolio-title">{name}<span aria-hidden="true">.</span></h1>
-          <p class="role">{role}</p>
-          <p class="label hero-location">{location}</p>
-          <a class="hero-link label" href="#films">Explore the films <span aria-hidden="true">↓</span></a>
+        <h1 id="portfolio-title">{name}</h1>
+        <p>{role}<br /><span class="muted">{location}</span></p>
+        <img src={asset(hero.file)} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" />
+      </section>
+
+      <section id="films" aria-labelledby="films-title">
+        <h2 id="films-title">Films</h2>
+        <div class="screenings">
+          {archiveFilm && (
+            <figure class="screening">
+              <video controls playsinline preload="none" poster={`${base}/${archiveFilm.poster}`} aria-label={archiveFilm.alt}>
+                <source src={`${base}/${archiveFilm.video}`} type="video/mp4" />
+              </video>
+              <figcaption>Archive stop-motion short</figcaption>
+            </figure>
+          )}
+          {screenedFilms.map((film) => (
+            <figure class="screening">
+              <video controls playsinline preload="none" poster={film.poster ? asset(film.poster) : undefined} aria-label={film.title}>
+                <source src={asset(film.video)} type="video/mp4" />
+              </video>
+              <figcaption>{film.title} <span class="muted">· {film.format}</span></figcaption>
+            </figure>
+          ))}
         </div>
-        <figure class="hero-frame">
-          <div class="frame-top label"><span>01 / On set</span><span class="record">Field notes</span></div>
-          <img src={asset(hero.file)} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" />
-          <figcaption class="label"><span>Behind the camera</span><span aria-hidden="true">✳ &nbsp; 01</span></figcaption>
-        </figure>
+        <ul class="films-list">
+          {listedFilms.map((film) => (
+            <li>
+              <span>{film.title}</span>
+              <span class="muted">{film.upcoming ? 'Upcoming' : film.format}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section class="chapter" id="films" aria-labelledby="films-title">
-        <header class="chapter-heading">
-          <p class="label chapter-number">01 / Filmography</p>
-          <h2 id="films-title">Films<span>.</span></h2>
-        </header>
-        <div class="film-layout">
-          <div class="screenings">
-            {archiveFilm && (
-              <figure class="screening">
-                <video controls playsinline preload="none" poster={`${base}/${archiveFilm.poster}`} aria-label={archiveFilm.alt}>
-                  <source src={`${base}/${archiveFilm.video}`} type="video/mp4" />
-                </video>
-                <figcaption class="label">Archive stop-motion short</figcaption>
-              </figure>
-            )}
-            {films.filter((film) => film.video).map((film) => (
-              <figure class="screening">
-                <video controls playsinline preload="none" poster={film.poster ? asset(film.poster) : undefined} aria-label={film.title}>
-                  <source src={asset(film.video)} type="video/mp4" />
-                </video>
-                <figcaption class="label">{film.title}</figcaption>
-              </figure>
-            ))}
-          </div>
-          <ol class="films-list">
-            {films.map((film, i) => (
-              <li>
-                <span class="label film-index">{frame(i)}</span>
-                <h3>{film.title}</h3>
-                <p class:list={['label', { upcoming: film.upcoming }]}>{film.upcoming ? 'Upcoming' : film.format}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section class="chapter" id="studio" aria-labelledby="studio-title">
-        <header class="chapter-heading">
-          <p class="label chapter-number">02 / Art &amp; Design</p>
-          <h2 id="studio-title">The studio<span>.</span></h2>
-        </header>
-        {studio.map((group) => (
-          <div class="collection">
-            <h3>{group.title}</h3>
-            <ul class="gallery">
-              {group.images.map((item) => (
-                <li>
-                  <a data-enlarge href={asset(item.file)} aria-label={`Enlarge: ${item.alt}`}>
-                    <img src={asset(item.file)} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <a class="text-link label" href={`${base}/`}>Visit the dream gallery <span aria-hidden="true">↗</span></a>
-      </section>
-
-      {onSet.length > 0 && (
-        <section class="chapter set" aria-labelledby="set-title">
-          <header class="chapter-heading">
-            <p class="label chapter-number">03 / Contact sheet</p>
-            <h2 id="set-title">On set<span>.</span></h2>
-          </header>
-          <ul class="gallery contact-sheet">
-            {onSet.map((item, i) => (
+      {galleries.map(({ id, title, description, images }) => (
+        <section id={id} aria-labelledby={`${id}-title`}>
+          <h2 id={`${id}-title`}>{title}</h2>
+          {description && <p class="muted">{description}</p>}
+          <ul class="gallery" data-gallery>
+            {images.map((item) => (
               <li>
                 <figure>
-                  <a data-enlarge href={asset(item.file)} aria-label={`Enlarge: ${item.alt}`}>
+                  <a data-enlarge data-caption={item.caption} href={asset(item.file)} aria-label={`Enlarge: ${item.alt}`}>
                     <img src={asset(item.file)} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
                   </a>
-                  <figcaption class="label">Frame {frame(i)}</figcaption>
+                  {item.caption && <figcaption>{item.caption}</figcaption>}
                 </figure>
               </li>
             ))}
           </ul>
+          {id === 'studio' && <p class="gallery-link"><a href={`${base}/`}>Visit the dream gallery</a></p>}
+        </section>
+      ))}
+
+      {writing.length > 0 && (
+        <section id="writing" aria-labelledby="writing-title">
+          <h2 id="writing-title">Writing &amp; recognition</h2>
+          <ul class="details">{writing.map((entry) => <li>{entry}</li>)}</ul>
         </section>
       )}
 
-      <section class="chapter about-section" id="about" aria-labelledby="about-title">
-        <header class="chapter-heading">
-          <p class="label chapter-number">{onSet.length ? '04' : '03'} / The filmmaker</p>
-          <h2 id="about-title">About {name}<span>.</span></h2>
-        </header>
+      <section id="about" aria-labelledby="about-title">
+        <h2 id="about-title">About</h2>
         <div class="about-layout">
           {portrait && (
             <figure class="portrait">
@@ -151,51 +136,69 @@ const archiveFilm = works.find((work) => work.kind === 'film');
             {bio.map((paragraph) => <p>{paragraph}</p>)}
           </div>
         </div>
-        <div class="notes">
-          {writing.length > 0 && (
-            <section>
-              <h3>Writing &amp; recognition</h3>
-              <ul>{writing.map((entry) => <li>{entry}</li>)}</ul>
-            </section>
-          )}
-          {experience.length > 0 && (
-            <section>
-              <h3>Experience</h3>
-              <ul>
-                {experience.map((entry) => (
-                  <li><strong>{entry.role}</strong> · {entry.place}<small>{entry.dates}</small></li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
+        {experience.length > 0 && (
+          <div class="experience">
+            <h3>Experience</h3>
+            <ul class="details">
+              {experience.map((entry) => (
+                <li>{entry.role} · {entry.place}<small class="muted">{entry.dates}</small></li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
     </main>
 
     <footer class="site-footer wrap">
-      <span class="wordmark"><span class="asterisk" aria-hidden="true">✳</span> {name}</span>
-      <a class="text-link label" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      <span>{name}</span>
+      <a href="#top">Back to top</a>
     </footer>
 
     <dialog class="lightbox" aria-label="Enlarged image">
-      <form method="dialog"><button class="label">Close <span aria-hidden="true">×</span></button></form>
-      <img alt="" />
+      <form method="dialog"><button autofocus>Close</button></form>
+      <img alt="" aria-describedby="lightbox-caption" />
+      <div class="lightbox-details">
+        <p id="lightbox-caption" aria-live="polite"></p>
+        <div class="lightbox-nav">
+          <button type="button" data-previous>Previous</button>
+          <button type="button" data-next>Next</button>
+        </div>
+      </div>
     </dialog>
     <script>
-      const dialog = document.querySelector('dialog');
+      const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
       const image = dialog?.querySelector('img');
-      if (dialog && image && typeof dialog.showModal === 'function') {
+      const caption = dialog?.querySelector('#lightbox-caption');
+      const navigation = dialog?.querySelector<HTMLElement>('.lightbox-nav');
+      if (dialog && image && caption && navigation && typeof dialog.showModal === 'function') {
+        let gallery: HTMLAnchorElement[] = [];
+        let index = 0;
+        const show = (position: number) => {
+          index = (position + gallery.length) % gallery.length;
+          const link = gallery[index];
+          image.alt = link.querySelector('img')?.alt ?? '';
+          image.src = link.href;
+          caption.textContent = link.dataset.caption || image.alt;
+        };
         document.querySelectorAll<HTMLAnchorElement>('a[data-enlarge]').forEach((link) => {
           link.addEventListener('click', (event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
-            image.alt = link.querySelector('img')?.alt ?? '';
-            image.src = link.href;
+            gallery = Array.from(link.closest('[data-gallery]')?.querySelectorAll<HTMLAnchorElement>('a[data-enlarge]') ?? [link]);
+            navigation.hidden = gallery.length < 2;
+            show(gallery.indexOf(link));
             dialog.showModal();
           });
         });
         dialog.addEventListener('click', (event) => {
-          if (event.target === dialog) dialog.close();
+          if (event.target !== image && !(event.target instanceof Element && event.target.closest('button'))) dialog.close();
+        });
+        navigation.querySelector('[data-previous]')?.addEventListener('click', () => show(index - 1));
+        navigation.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
+        dialog.addEventListener('keydown', (event) => {
+          if (gallery.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+          event.preventDefault();
+          show(index + (event.key === 'ArrowLeft' ? -1 : 1));
         });
       }
     </script>

@@ -30,6 +30,7 @@
         "required": ["title", "images"],
         "properties": {
           "title": { "type": "string" },
+          "kind": { "const": "production-design" },
           "images": { "type": "array", "items": { "$ref": "#/$defs/image" } }
         }
       }
@@ -56,6 +57,7 @@
       "properties": {
         "file": { "type": "string" },
         "alt": { "type": "string" },
+        "caption": { "type": "string" },
         "width": { "type": "integer", "minimum": 1 },
         "height": { "type": "integer", "minimum": 1 }
       }
