@@ -182,6 +182,7 @@ const listedFilms = films.filter((film) => !film.video);
       if (dialog && image && caption && navigation && typeof dialog.showModal === 'function') {
         let gallery: HTMLAnchorElement[] = [];
         let index = 0;
+        let opener: HTMLAnchorElement | undefined;
         const show = (position: number) => {
           index = (position + gallery.length) % gallery.length;
           const link = gallery[index];
@@ -196,6 +197,7 @@ const listedFilms = films.filter((film) => !film.video);
             gallery = Array.from(link.closest('[data-gallery]')?.querySelectorAll<HTMLAnchorElement>('a[data-enlarge]') ?? [link]);
             navigation.hidden = gallery.length < 2;
             show(gallery.indexOf(link));
+            opener = link;
             dialog.showModal();
           });
         });
@@ -204,7 +206,24 @@ const listedFilms = films.filter((film) => !film.video);
         });
         navigation.querySelector('[data-previous]')?.addEventListener('click', () => show(index - 1));
         navigation.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
+        dialog.addEventListener('close', () => opener?.focus({ preventScroll: true }));
         dialog.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            dialog.close();
+            return;
+          }
+          if (event.key === 'Tab') {
+            const buttons = Array.from(dialog.querySelectorAll('button')).filter((button) => button.getClientRects().length > 0);
+            const first = buttons[0];
+            const last = buttons.at(-1);
+            const boundary = event.shiftKey ? first : last;
+            if (document.activeElement === boundary) {
+              event.preventDefault();
+              (event.shiftKey ? last : first)?.focus();
+            }
+            return;
+          }
           if (gallery.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
           event.preventDefault();
           show(index + (event.key === 'ArrowLeft' ? -1 : 1));
