@@ -19,20 +19,19 @@ const archiveFilm = works.find((work) => work.kind === 'film');
 const screenedFilms = films.filter((film) => film.video);
 const production = studio.filter((group) => group.kind === 'production-design');
 const artwork = studio.filter((group) => group.kind !== 'production-design');
+const projectImages = (groups) => groups.flatMap(({ title, images }) =>
+  images.map((image) => ({ ...image, project: title })),
+);
 const galleries = [
   {
     id: 'production-design',
     title: 'Production design',
-    images: production.flatMap((group) => group.images),
+    images: projectImages(production),
   },
   {
     id: 'studio',
     title: 'Studio',
-    description: artwork.filter((group) => group.images.length > 1).map((group) => group.title).join(' · '),
-    images: artwork.flatMap((group) => group.images.map((item) => ({
-      ...item,
-      caption: item.caption ?? (group.images.length === 1 ? group.title : undefined),
-    }))),
+    images: projectImages(artwork),
   },
   { id: 'on-set', title: 'On set', images: onSet },
 ].filter((gallery) => gallery.images.length > 0);
@@ -97,18 +96,22 @@ const listedFilms = films.filter((film) => !film.video);
         </ul>
       </section>
 
-      {galleries.map(({ id, title, description, images }) => (
+      {galleries.map(({ id, title, images }) => (
         <section id={id} aria-labelledby={`${id}-title`}>
           <h2 id={`${id}-title`}>{title}</h2>
-          {description && <p class="muted">{description}</p>}
           <ul class="gallery" data-gallery>
             {images.map((item) => (
               <li>
                 <figure>
-                  <a data-enlarge data-caption={item.caption} href={asset(item.file)} aria-label={`Enlarge: ${item.alt}`}>
+                  <a
+                    data-enlarge
+                    data-caption={[item.project, item.caption || item.alt].filter(Boolean).join(' · ')}
+                    href={asset(item.file)}
+                    aria-label={`Enlarge: ${item.alt}`}
+                  >
                     <img src={asset(item.file)} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
                   </a>
-                  {item.caption && <figcaption>{item.caption}</figcaption>}
+                  {(item.project || item.caption) && <figcaption>{[item.project, item.caption].filter(Boolean).join(' · ')}</figcaption>}
                 </figure>
               </li>
             ))}
