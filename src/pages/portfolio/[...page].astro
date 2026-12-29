@@ -1,0 +1,248 @@
+---
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import 'virtual:portfolio-preview-fonts';
+import '../../styles/portfolio.css';
+import { mediaPath } from '../../data/portfolio-media.js';
+import { works } from '../../data/works.js';
+
+export async function getStaticPaths() {
+  if (process.env.PORTFOLIO_PREVIEW !== '1') return [];
+  const content = JSON.parse(await readFile(resolve('.portfolio-preview/content.json'), 'utf8'));
+  return [{ params: { page: undefined }, props: { content } }];
+}
+
+const { content } = Astro.props;
+const { name, role, location, contact, hero, portrait, bio, archiveVideo, films, studio, onSet, writing, experience } = content;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const asset = (file) => `${base}/portfolio-media/${mediaPath(file)}`;
+const archiveFilm = works.find((work) => work.kind === 'film');
+const screenedFilms = films.filter((film) => film.video);
+const production = studio.filter((group) => group.kind === 'production-design');
+const artwork = studio.filter((group) => group.kind !== 'production-design');
+const projectImages = (groups) => groups.flatMap(({ title, images }) =>
+  images.map((image) => ({ ...image, project: title })),
+);
+const galleries = [
+  {
+    id: 'production-design',
+    title: 'Production design',
+    images: projectImages(production),
+  },
+  {
+    id: 'studio',
+    title: 'Studio',
+    images: projectImages(artwork),
+  },
+  { id: 'on-set', title: 'On set', images: onSet },
+].filter((gallery) => gallery.images.length > 0);
+const listedFilms = films.filter((film) => !film.video);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={`Film and visual work by ${name}.`} />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <title>{name} — {role}</title>
+  </head>
+  <body class="portfolio" id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="wordmark" href="#top">{name}</a>
+      <nav aria-label="Portfolio">
+        <a href="#films">Films</a>
+        {galleries.filter(({ id }) => id !== 'on-set').map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
+        {writing.length > 0 && <a href="#writing">Writing</a>}
+        <a href="#about">About</a>
+      </nav>
+    </header>
+
+    <main class="wrap" id="main">
+      <section class="hero" aria-labelledby="portfolio-title">
+        <div class="hero-heading">
+          <div>
+            <p class="eyebrow">A film &amp; studio portfolio</p>
+            <h1 id="portfolio-title">{name}</h1>
+          </div>
+          <p class="hero-meta"><strong>{role}</strong><span class="muted">{location}</span></p>
+        </div>
+        <figure class="hero-still">
+          <img src={asset(hero.file)} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" />
+          <figcaption><span>On set</span><span aria-hidden="true">Still / 01</span></figcaption>
+        </figure>
+        <a class="hero-link" href="#films"><span>Explore the films</span> <span aria-hidden="true">↘</span></a>
+      </section>
+
+      <section id="films" aria-labelledby="films-title">
+        <h2 id="films-title">Films</h2>
+        <div class="screenings">
+          {archiveFilm && (
+            <figure class="screening">
+              <video controls playsinline preload="none" poster={`${base}/${archiveFilm.poster}`} aria-label={archiveFilm.alt}>
+                <source src={archiveVideo ? asset(archiveVideo) : `${base}/${archiveFilm.video}`} type="video/mp4" />
+              </video>
+              <figcaption><span>Archive stop-motion short</span><span class="muted" aria-hidden="true">01</span></figcaption>
+            </figure>
+          )}
+          {screenedFilms.map((film, index) => (
+            <figure class="screening">
+              <video controls playsinline preload="none" poster={film.poster ? asset(film.poster) : undefined} aria-label={film.title}>
+                <source src={asset(film.video)} type="video/mp4" />
+              </video>
+              <figcaption>
+                <span>{film.title} <small class="muted">· {film.format}</small></span>
+                <span class="muted" aria-hidden="true">{String(index + (archiveFilm ? 2 : 1)).padStart(2, '0')}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <ul class="films-list">
+          {listedFilms.map((film) => (
+            <li>
+              <span>{film.title}</span>
+              <span class="muted">{film.upcoming ? 'Upcoming' : film.format}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {galleries.map(({ id, title, images }) => (
+        <section id={id} aria-labelledby={`${id}-title`}>
+          <h2 id={`${id}-title`}>{title}</h2>
+          <ul class="gallery" data-gallery>
+            {images.map((item) => (
+              <li>
+                <figure>
+                  <a
+                    data-enlarge
+                    data-caption={[item.project, item.caption || item.alt].filter(Boolean).join(' · ')}
+                    href={asset(item.full || item.file)}
+                    style={`--thumbnail-width: ${item.full ? item.width : Math.floor(item.width * .8)}px`}
+                    aria-label={`Enlarge: ${item.alt}`}
+                  >
+                    <img src={asset(item.file)} alt={item.alt} width={item.width} height={item.height} loading="lazy" decoding="async" />
+                  </a>
+                  {(item.project || item.caption) && <figcaption>{[item.project, item.caption].filter(Boolean).join(' · ')}</figcaption>}
+                </figure>
+              </li>
+            ))}
+          </ul>
+          {id === 'studio' && <p class="gallery-link"><a href={`${base}/`}>Visit the dream gallery</a></p>}
+        </section>
+      ))}
+
+      {writing.length > 0 && (
+        <section id="writing" aria-labelledby="writing-title">
+          <h2 id="writing-title">Writing &amp; recognition</h2>
+          <ul class="details">{writing.map((entry) => <li>{entry}</li>)}</ul>
+        </section>
+      )}
+
+      <section id="about" aria-labelledby="about-title">
+        <h2 id="about-title">About</h2>
+        <div class="about-layout">
+          <div class="bio">
+            {bio.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+          {portrait && portrait.file !== hero.file && (
+            <figure class="portrait">
+              <img src={asset(portrait.file)} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="lazy" decoding="async" />
+            </figure>
+          )}
+        </div>
+        {experience.length > 0 && (
+          <div class="experience">
+            <h3>Experience</h3>
+            <ul class="details">
+              {experience.map((entry) => (
+                <li>{entry.role} · {entry.place}<small class="muted">{entry.dates}</small></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+    </main>
+
+    <footer class="site-footer wrap">
+      <span>{name}</span>
+      {(contact?.email || contact?.instagram) && (
+        <address>
+          {contact.email && <a href={`mailto:${contact.email}`}>Email</a>}
+          {contact.instagram && <a href={`https://www.instagram.com/${encodeURIComponent(contact.instagram)}/`}>Instagram</a>}
+        </address>
+      )}
+      <a href="#top">Back to top</a>
+    </footer>
+
+    <dialog class="lightbox" aria-label="Enlarged image">
+      <form method="dialog"><button autofocus>Close</button></form>
+      <img alt="" aria-describedby="lightbox-caption" />
+      <div class="lightbox-details">
+        <p id="lightbox-caption" aria-live="polite"></p>
+        <div class="lightbox-nav">
+          <button type="button" data-previous>Previous</button>
+          <button type="button" data-next>Next</button>
+        </div>
+      </div>
+    </dialog>
+    <script>
+      const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
+      const image = dialog?.querySelector('img');
+      const caption = dialog?.querySelector('#lightbox-caption');
+      const navigation = dialog?.querySelector<HTMLElement>('.lightbox-nav');
+      if (dialog && image && caption && navigation && typeof dialog.showModal === 'function') {
+        let gallery: HTMLAnchorElement[] = [];
+        let index = 0;
+        let opener: HTMLAnchorElement | undefined;
+        const show = (position: number) => {
+          index = (position + gallery.length) % gallery.length;
+          const link = gallery[index];
+          image.alt = link.querySelector('img')?.alt ?? '';
+          image.src = link.href;
+          caption.textContent = link.dataset.caption || image.alt;
+        };
+        document.querySelectorAll<HTMLAnchorElement>('a[data-enlarge]').forEach((link) => {
+          link.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            gallery = Array.from(link.closest('[data-gallery]')?.querySelectorAll<HTMLAnchorElement>('a[data-enlarge]') ?? [link]);
+            navigation.hidden = gallery.length < 2;
+            show(gallery.indexOf(link));
+            opener = link;
+            dialog.showModal();
+          });
+        });
+        dialog.addEventListener('click', (event) => {
+          if (event.target !== image && !(event.target instanceof Element && event.target.closest('button'))) dialog.close();
+        });
+        navigation.querySelector('[data-previous]')?.addEventListener('click', () => show(index - 1));
+        navigation.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
+        dialog.addEventListener('close', () => opener?.focus({ preventScroll: true }));
+        dialog.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            dialog.close();
+            return;
+          }
+          if (event.key === 'Tab') {
+            const buttons = Array.from(dialog.querySelectorAll('button')).filter((button) => button.getClientRects().length > 0);
+            const first = buttons[0];
+            const last = buttons.at(-1);
+            const boundary = event.shiftKey ? first : last;
+            if (document.activeElement === boundary) {
+              event.preventDefault();
+              (event.shiftKey ? last : first)?.focus();
+            }
+            return;
+          }
+          if (gallery.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+          event.preventDefault();
+          show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+        });
+      }
+    </script>
+  </body>
+</html>
