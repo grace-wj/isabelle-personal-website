@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/fraunces/wght-italic.css';
+import 'virtual:portfolio-preview-fonts';
 import '../../styles/portfolio.css';
 import { mediaPath } from '../../data/portfolio-media.js';
 import { works } from '../../data/works.js';
@@ -38,9 +39,16 @@ const galleries = [
   { id: 'on-set', title: 'On set', images: onSet },
 ].filter((gallery) => gallery.images.length > 0);
 const listedFilms = films.filter((film) => !film.video);
+const fonts = {
+  editorial: 'Editorial',
+  noir: 'Noir',
+  marquee: 'Marquee',
+  notebook: 'Notebook',
+  modern: 'Modern',
+};
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-font="editorial">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -48,6 +56,10 @@ const listedFilms = films.filter((film) => !film.video);
     <meta name="description" content={`Film and visual work by ${name}.`} />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <title>{name} — {role}</title>
+    <script is:inline define:vars={{ availableFonts: Object.keys(fonts) }}>
+      const font = new URLSearchParams(window.location.search).get('font');
+      if (font && availableFonts.includes(font)) document.documentElement.dataset.font = font;
+    </script>
   </head>
   <body class="portfolio" id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -59,6 +71,12 @@ const listedFilms = films.filter((film) => !film.video);
         {writing.length > 0 && <a href="#writing">Writing</a>}
         <a href="#about">About</a>
       </nav>
+      <label class="font-switcher" hidden>
+        Type
+        <select name="font">
+          {Object.entries(fonts).map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+      </label>
     </header>
 
     <main class="wrap" id="main">
@@ -187,6 +205,21 @@ const listedFilms = films.filter((film) => !film.video);
       </div>
     </dialog>
     <script>
+      const fontSwitcher = document.querySelector<HTMLSelectElement>('select[name="font"]');
+      if (fontSwitcher) {
+        const { dataset } = document.documentElement;
+        const defaultFont = fontSwitcher.value;
+        fontSwitcher.value = dataset.font ?? defaultFont;
+        fontSwitcher.closest('label')?.removeAttribute('hidden');
+        fontSwitcher.addEventListener('change', () => {
+          dataset.font = fontSwitcher.value;
+          const url = new URL(window.location.href);
+          if (fontSwitcher.value === defaultFont) url.searchParams.delete('font');
+          else url.searchParams.set('font', fontSwitcher.value);
+          history.replaceState(history.state, '', url);
+        });
+      }
+
       const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
       const image = dialog?.querySelector('img');
       const caption = dialog?.querySelector('#lightbox-caption');

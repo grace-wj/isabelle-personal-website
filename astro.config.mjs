@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { mediaSegment } from './src/data/portfolio-media.js';
 
 const privatePreview = process.env.PORTFOLIO_PREVIEW === '1';
+const previewFonts = 'virtual:portfolio-preview-fonts';
 
 async function copyMedia(from, to) {
   await mkdir(to, { recursive: true });
@@ -22,6 +23,21 @@ async function copyMedia(from, to) {
 export default defineConfig({
   site: 'https://gracejuan.github.io',
   base: '/isabelle-personal-website',
+  vite: {
+    plugins: [{
+      name: 'portfolio-preview-fonts',
+      resolveId(id) {
+        if (id === previewFonts) {
+          return privatePreview
+            ? fileURLToPath(new URL('./src/styles/portfolio-fonts.css', import.meta.url))
+            : `\0${previewFonts}`;
+        }
+      },
+      load(id) {
+        if (id === `\0${previewFonts}`) return 'export {};';
+      },
+    }],
+  },
   ...(privatePreview && {
     outDir: './.portfolio-preview/dist',
     integrations: [{
