@@ -130,14 +130,14 @@ const listedFilms = films.filter((film) => !film.video);
       <section id="about" aria-labelledby="about-title">
         <h2 id="about-title">About</h2>
         <div class="about-layout">
-          {portrait && (
+          <div class="bio">
+            {bio.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+          {portrait && portrait.file !== hero.file && (
             <figure class="portrait">
               <img src={asset(portrait.file)} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="lazy" decoding="async" />
             </figure>
           )}
-          <div class="bio">
-            {bio.map((paragraph) => <p>{paragraph}</p>)}
-          </div>
         </div>
         {experience.length > 0 && (
           <div class="experience">

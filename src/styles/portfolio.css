@@ -11,6 +11,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .site-header, .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; padding-block: 30px; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .site-header a, .site-footer a { text-decoration: none; }
+.site-header a { display: inline-flex; align-items: center; min-height: 44px; }
 .site-header a:hover, .site-footer a:hover { text-decoration: underline; }
 main > section { margin-block: 82px; scroll-margin-top: 24px; }
 h1, h2, h3 { font: inherit; font-weight: 600; margin: 0 0 14px; }
@@ -48,9 +49,12 @@ figcaption { margin-top: 8px; }
 .lightbox-nav button + button { margin-left: 18px; }
 @media (max-width: 600px) {
   .wrap { width: calc(100% - 36px); }
+  .site-header nav { gap: 0 14px; }
   main > section { margin-block: 58px; }
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .screenings { grid-template-columns: 1fr; }
+  .about-layout { flex-direction: column; }
+  .bio { flex: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
