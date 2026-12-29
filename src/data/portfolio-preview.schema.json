@@ -64,6 +64,7 @@
       "required": ["file", "alt", "width", "height"],
       "properties": {
         "file": { "type": "string" },
+        "full": { "type": "string" },
         "alt": { "type": "string" },
         "caption": { "type": "string" },
         "width": { "type": "integer", "minimum": 1 },
