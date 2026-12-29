@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { content } = Astro.props;
-const { name, role, location, contact, hero, portrait, bio, films, studio, onSet, writing, experience } = content;
+const { name, role, location, contact, hero, portrait, bio, archiveVideo, films, studio, onSet, writing, experience } = content;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const asset = (file) => `${base}/portfolio-media/${mediaPath(file)}`;
 const archiveFilm = works.find((work) => work.kind === 'film');
@@ -72,7 +72,7 @@ const listedFilms = films.filter((film) => !film.video);
           {archiveFilm && (
             <figure class="screening">
               <video controls playsinline preload="none" poster={`${base}/${archiveFilm.poster}`} aria-label={archiveFilm.alt}>
-                <source src={`${base}/${archiveFilm.video}`} type="video/mp4" />
+                <source src={archiveVideo ? asset(archiveVideo) : `${base}/${archiveFilm.video}`} type="video/mp4" />
               </video>
               <figcaption>Archive stop-motion short</figcaption>
             </figure>

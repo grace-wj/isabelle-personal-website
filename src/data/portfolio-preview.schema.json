@@ -16,6 +16,7 @@
     "hero": { "$ref": "#/$defs/image" },
     "portrait": { "$ref": "#/$defs/image" },
     "bio": { "type": "array", "items": { "type": "string" } },
+    "archiveVideo": { "type": "string" },
     "films": {
       "type": "array",
       "items": {
