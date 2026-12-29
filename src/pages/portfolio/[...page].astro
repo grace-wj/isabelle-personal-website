@@ -1,8 +1,6 @@
 ---
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/fraunces/wght-italic.css';
 import 'virtual:portfolio-preview-fonts';
 import '../../styles/portfolio.css';
 import { mediaPath } from '../../data/portfolio-media.js';
@@ -39,16 +37,9 @@ const galleries = [
   { id: 'on-set', title: 'On set', images: onSet },
 ].filter((gallery) => gallery.images.length > 0);
 const listedFilms = films.filter((film) => !film.video);
-const fonts = {
-  editorial: 'Editorial',
-  noir: 'Noir',
-  marquee: 'Marquee',
-  notebook: 'Notebook',
-  modern: 'Modern',
-};
 ---
 <!doctype html>
-<html lang="en" data-font="editorial">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -56,10 +47,6 @@ const fonts = {
     <meta name="description" content={`Film and visual work by ${name}.`} />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <title>{name} — {role}</title>
-    <script is:inline define:vars={{ availableFonts: Object.keys(fonts) }}>
-      const font = new URLSearchParams(window.location.search).get('font');
-      if (font && availableFonts.includes(font)) document.documentElement.dataset.font = font;
-    </script>
   </head>
   <body class="portfolio" id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -71,12 +58,6 @@ const fonts = {
         {writing.length > 0 && <a href="#writing">Writing</a>}
         <a href="#about">About</a>
       </nav>
-      <label class="font-switcher" hidden>
-        Type
-        <select name="font">
-          {Object.entries(fonts).map(([value, label]) => <option value={value}>{label}</option>)}
-        </select>
-      </label>
     </header>
 
     <main class="wrap" id="main">
@@ -90,7 +71,7 @@ const fonts = {
         </div>
         <figure class="hero-still">
           <img src={asset(hero.file)} alt={hero.alt} width={hero.width} height={hero.height} fetchpriority="high" />
-          <figcaption>On set</figcaption>
+          <figcaption><span>On set</span><span aria-hidden="true">Still / 01</span></figcaption>
         </figure>
         <a class="hero-link" href="#films"><span>Explore the films</span> <span aria-hidden="true">↘</span></a>
       </section>
@@ -103,15 +84,18 @@ const fonts = {
               <video controls playsinline preload="none" poster={`${base}/${archiveFilm.poster}`} aria-label={archiveFilm.alt}>
                 <source src={archiveVideo ? asset(archiveVideo) : `${base}/${archiveFilm.video}`} type="video/mp4" />
               </video>
-              <figcaption>Archive stop-motion short</figcaption>
+              <figcaption><span>Archive stop-motion short</span><span class="muted" aria-hidden="true">01</span></figcaption>
             </figure>
           )}
-          {screenedFilms.map((film) => (
+          {screenedFilms.map((film, index) => (
             <figure class="screening">
               <video controls playsinline preload="none" poster={film.poster ? asset(film.poster) : undefined} aria-label={film.title}>
                 <source src={asset(film.video)} type="video/mp4" />
               </video>
-              <figcaption>{film.title} <span class="muted">· {film.format}</span></figcaption>
+              <figcaption>
+                <span>{film.title} <small class="muted">· {film.format}</small></span>
+                <span class="muted" aria-hidden="true">{String(index + (archiveFilm ? 2 : 1)).padStart(2, '0')}</span>
+              </figcaption>
             </figure>
           ))}
         </div>
@@ -205,21 +189,6 @@ const fonts = {
       </div>
     </dialog>
     <script>
-      const fontSwitcher = document.querySelector<HTMLSelectElement>('select[name="font"]');
-      if (fontSwitcher) {
-        const { dataset } = document.documentElement;
-        const defaultFont = fontSwitcher.value;
-        fontSwitcher.value = dataset.font ?? defaultFont;
-        fontSwitcher.closest('label')?.removeAttribute('hidden');
-        fontSwitcher.addEventListener('change', () => {
-          dataset.font = fontSwitcher.value;
-          const url = new URL(window.location.href);
-          if (fontSwitcher.value === defaultFont) url.searchParams.delete('font');
-          else url.searchParams.set('font', fontSwitcher.value);
-          history.replaceState(history.state, '', url);
-        });
-      }
-
       const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
       const image = dialog?.querySelector('img');
       const caption = dialog?.querySelector('#lightbox-caption');
