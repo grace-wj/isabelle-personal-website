@@ -45,6 +45,7 @@ h1 span, h2 span { color: var(--accent); }
 .chapter-number { color: var(--accent); white-space: nowrap; }
 h2 { font-size: clamp(68px, 9vw, 132px); line-height: .95; margin: 0; }
 .film-layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(50px, 6vw, 100px); }
+.screenings { display: grid; gap: 32px; }
 .screening { margin: 0; min-width: 0; }
 .screening video { display: block; width: 100%; aspect-ratio: 16/10; object-fit: contain; background: #191a1b; }
 .screening figcaption { display: flex; justify-content: space-between; color: var(--quiet); padding-top: 14px; }

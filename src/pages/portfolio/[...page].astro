@@ -63,14 +63,24 @@ const archiveFilm = works.find((work) => work.kind === 'film');
           <h2 id="films-title">Films<span>.</span></h2>
         </header>
         <div class="film-layout">
-          {archiveFilm && (
-            <figure class="screening">
-              <video controls playsinline preload="none" poster={`${base}/${archiveFilm.poster}`} aria-label={archiveFilm.alt}>
-                <source src={`${base}/${archiveFilm.video}`} type="video/mp4" />
-              </video>
-              <figcaption class="label"><span>From the archive</span><span>Stop motion</span></figcaption>
-            </figure>
-          )}
+          <div class="screenings">
+            {archiveFilm && (
+              <figure class="screening">
+                <video controls playsinline preload="none" poster={`${base}/${archiveFilm.poster}`} aria-label={archiveFilm.alt}>
+                  <source src={`${base}/${archiveFilm.video}`} type="video/mp4" />
+                </video>
+                <figcaption class="label">Archive stop-motion short</figcaption>
+              </figure>
+            )}
+            {films.filter((film) => film.video).map((film) => (
+              <figure class="screening">
+                <video controls playsinline preload="none" poster={film.poster ? asset(film.poster) : undefined} aria-label={film.title}>
+                  <source src={asset(film.video)} type="video/mp4" />
+                </video>
+                <figcaption class="label">{film.title}</figcaption>
+              </figure>
+            ))}
+          </div>
           <ol class="films-list">
             {films.map((film, i) => (
               <li>
