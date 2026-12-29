@@ -79,10 +79,10 @@ h2 { font-size: clamp(68px, 9vw, 132px); line-height: .95; margin: 0; }
 .site-footer { border-top: 1px solid var(--line); padding-block: 36px 70px; display: flex; align-items: center; justify-content: space-between; }
 .lightbox { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; border: 0; background: rgba(22, 21, 20, .97); padding: 20px; color: white; }
 .lightbox::backdrop { background: rgba(22, 21, 20, .97); }
-.lightbox[open] { display: flex; flex-direction: column; align-items: center; }
-.lightbox form { align-self: end; }
+.lightbox[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.lightbox form { justify-self: end; }
 .lightbox button { appearance: none; border: 1px solid #ddd; padding: 12px 16px; background: transparent; color: white; cursor: pointer; }
-.lightbox img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.lightbox img { place-self: center; max-width: 100%; max-height: 100%; }
 @media (max-width: 960px) {
   .wrap { width: min(100% - 44px, 760px); }
   .hero { min-height: 0; gap: 28px; }
